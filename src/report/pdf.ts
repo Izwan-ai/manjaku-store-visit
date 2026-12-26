@@ -25,16 +25,24 @@ class Writer {
   doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true })
   y = M
 
-  banner(title: string, subtitle: string) {
+  async banner(title: string, subtitle: string) {
     const d = this.doc
-    d.setFillColor(...NAVY); d.rect(0, 0, W, 34, 'F')
-    d.setFillColor(...PINK); d.rect(0, 34, W, 2, 'F')
-    d.setTextColor(255); d.setFont('helvetica', 'bold'); d.setFontSize(10)
-    d.text('MANJAKU', M, 11)
-    d.setFontSize(18); d.text(clean(title), M, 21)
-    d.setFont('helvetica', 'normal'); d.setFontSize(10)
-    d.text(d.splitTextToSize(clean(subtitle), W - 2 * M)[0], M, 28)
-    this.y = 45
+    const res = await fetch('./logo.png')
+    if (!res.ok) throw new Error('The company logo could not be loaded. Please reopen the app and try again.')
+    const logo = new Uint8Array(await res.arrayBuffer())
+    const size = d.getImageProperties(logo)
+    const logoW = 50
+    const logoH = (logoW * size.height) / size.width
+    d.addImage(logo, 'PNG', M, 9, logoW, logoH, 'logo')
+    let y = 9 + logoH + 9
+    d.setTextColor(...NAVY); d.setFont('helvetica', 'bold'); d.setFontSize(18)
+    d.text(clean(title), M, y)
+    y += 6.5
+    d.setTextColor(...GREY); d.setFont('helvetica', 'normal'); d.setFontSize(10)
+    d.text(d.splitTextToSize(clean(subtitle), W - 2 * M)[0], M, y)
+    y += 4
+    d.setFillColor(...PINK); d.rect(M, y, W - 2 * M, 1, 'F')
+    this.y = y + 8
   }
 
   room(height: number) {
@@ -149,7 +157,7 @@ export async function visitPdf(b: VisitBundle): Promise<{ blob: Blob; name: stri
   const { visit, store, observations, actions, photos } = b
   const s = visitSummary(b)
   const w = new Writer()
-  w.banner('Store Visit Report', `${store.name}${store.code ? ` · ${store.code}` : ''} · ${fmtDate(visit.date)}`)
+  await w.banner('Store Visit Report', `${store.name}${store.code ? ` · ${store.code}` : ''} · ${fmtDate(visit.date)}`)
   if (visit.status !== 'Completed') w.text('DRAFT – this visit has not been marked complete.', { bold: true, colour: PINK })
 
   w.heading('Store Information')
@@ -229,7 +237,7 @@ export async function visitPdf(b: VisitBundle): Promise<{ blob: Blob; name: stri
 
 export async function overallPdf(o: Overall): Promise<{ blob: Blob; name: string }> {
   const w = new Writer()
-  w.banner('Overall Store Visit Report', `Reporting year ${o.year}`)
+  await w.banner('Overall Store Visit Report', `Reporting year ${o.year}`)
 
   w.heading('Management Overview')
   w.table(['Measure', 'Value'], [

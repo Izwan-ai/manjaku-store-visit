@@ -32,7 +32,8 @@ export default function Home() {
     <>
       <header className="top hero">
         <div className="grow">
-          <h1>Manjaku <em>Store Visit</em></h1>
+          <img className="logo" src="./logo.png" alt="Manjaku – Think baby, Think Manjaku" />
+          <h1>Store Visit</h1>
           <p>Year: {settings.reportingYear}</p>
         </div>
         <button className="icon-btn" aria-label="Settings" onClick={() => go('settings')}><Icon name="settings" /></button>

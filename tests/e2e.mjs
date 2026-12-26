@@ -216,7 +216,7 @@ try {
     visitPdfPath = await downloadFrom(page, () => button(page, 'Download PDF').click())
     const pdf = readFileSync(visitPdfPath)
     assert.equal(pdf.subarray(0, 4).toString(), '%PDF')
-    assert.equal(pdf.toString('latin1').match(/\/Subtype \/Image/g)?.length, 2)
+    assert.equal(pdf.toString('latin1').match(/\/Subtype \/Image/g)?.length, 3)
     const pages = await page.locator('.preview canvas').evaluateAll(list => list.map(c => c.toDataURL('image/png').split(',')[1]))
     pages.forEach((p, i) => writeFileSync(join(out, `visit-pdf-page${i + 1}.png`), Buffer.from(p, 'base64')))
   })

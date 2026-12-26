@@ -1,51 +1,50 @@
-// Draws the app icons (white "M" with a pink bar on navy). Run: node scripts/make-icons.mjs
-import { writeFileSync } from 'node:fs'
-import { crc32, deflateSync } from 'node:zlib'
+// Builds public/logo.png and the app icons from the company logo picture (needs Microsoft Edge).
+// Run: node scripts/make-icons.mjs [path-to-logo-picture]   (default: public/logo.png)
+import { readFileSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { chromium } from 'playwright-core'
 
-const M = [[20, 68], [20, 24], [31, 24], [50, 46], [69, 24], [80, 24], [80, 68], [69, 68], [69, 41], [50, 62], [31, 41], [31, 68]]
-const inside = (x, y) => M.reduce((hit, [ax, ay], i) => {
-  const [bx, by] = M[(i + 1) % M.length]
-  return ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !hit : hit
-}, false)
-
-function colour(x, y) {
-  if (inside(x, y)) return [255, 255, 255]
-  if (x >= 20 && x <= 80 && y >= 75 && y <= 81) return [214, 42, 107]
-  return [20, 40, 92]
-}
-
-function chunk(type, data) {
-  const body = Buffer.concat([Buffer.from(type), data])
-  const out = Buffer.alloc(body.length + 8)
-  out.writeUInt32BE(data.length, 0)
-  body.copy(out, 4)
-  out.writeUInt32BE(crc32(body), body.length + 4)
-  return out
-}
-
-function png(size, scale) {
-  const raw = Buffer.alloc(size * (size * 3 + 1))
-  for (let py = 0; py < size; py++) {
-    for (let px = 0; px < size; px++) {
-      const sum = [0, 0, 0]
-      for (let s = 0; s < 16; s++) {
-        const x = (((px + ((s % 4) + 0.5) / 4) / size) * 100 - 50) / scale + 50
-        const y = (((py + (Math.floor(s / 4) + 0.5) / 4) / size) * 100 - 50) / scale + 50
-        colour(x, y).forEach((v, i) => (sum[i] += v))
-      }
-      sum.forEach((v, i) => (raw[py * (size * 3 + 1) + 1 + px * 3 + i] = Math.round(v / 16)))
-    }
+const out = name => fileURLToPath(new URL(`../public/${name}.png`, import.meta.url))
+const source = readFileSync(process.argv[2] ?? out('logo')).toString('base64')
+const browser = await chromium.launch({ channel: 'msedge' })
+const page = await browser.newPage()
+const files = await page.evaluate(async source => {
+  const img = new Image()
+  img.src = `data:image/png;base64,${source}`
+  await img.decode()
+  const canvas = (w, h) => {
+    const c = Object.assign(document.createElement('canvas'), { width: w, height: h })
+    const g = c.getContext('2d')
+    g.fillStyle = '#fff'
+    g.fillRect(0, 0, w, h)
+    g.imageSmoothingQuality = 'high'
+    return [c, g]
   }
-  const head = Buffer.alloc(13)
-  head.writeUInt32BE(size, 0)
-  head.writeUInt32BE(size, 4)
-  head[8] = 8
-  head[9] = 2
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    chunk('IHDR', head), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0)),
-  ])
-}
-
-for (const [name, size, scale] of [['icon-192', 192, 1.1], ['icon-512', 512, 1.1], ['icon-maskable-512', 512, 0.85], ['apple-touch-icon', 180, 1.05]])
-  writeFileSync(new URL(`../public/${name}.png`, import.meta.url), png(size, scale))
+  // Trim the empty white border.
+  const [full, fg] = canvas(img.width, img.height)
+  fg.drawImage(img, 0, 0)
+  const px = fg.getImageData(0, 0, img.width, img.height).data
+  let l = img.width, t = img.height, r = 0, b = 0
+  for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) {
+    const i = (y * img.width + x) * 4
+    if (Math.min(px[i], px[i + 1], px[i + 2]) > 240) continue
+    l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y)
+  }
+  const pad = 4
+  l = Math.max(0, l - pad); t = Math.max(0, t - pad); r = Math.min(img.width - 1, r + pad); b = Math.min(img.height - 1, b + pad)
+  const w = r - l + 1, h = b - t + 1
+  const [logo, lg] = canvas(w, h)
+  lg.drawImage(full, l, t, w, h, 0, 0, w, h)
+  const icon = (size, share) => {
+    const [c, g] = canvas(size, size)
+    const iw = size * share, ih = (iw * h) / w
+    g.drawImage(logo, (size - iw) / 2, (size - ih) / 2, iw, ih)
+    return c
+  }
+  return Object.fromEntries(Object.entries({
+    logo, 'icon-192': icon(192, 0.9), 'icon-512': icon(512, 0.9),
+    'icon-maskable-512': icon(512, 0.74), 'apple-touch-icon': icon(180, 0.9),
+  }).map(([name, c]) => [name, c.toDataURL('image/png').split(',')[1]]))
+}, source)
+await browser.close()
+for (const [name, data] of Object.entries(files)) writeFileSync(out(name), Buffer.from(data, 'base64'))
