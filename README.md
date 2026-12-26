@@ -1,0 +1,66 @@
+# Manjaku Store Visit
+
+A phone app for recording store visits: photos, observations, management decisions, next steps, PDF reports and
+follow-up tracking. Everything you record stays on your phone. There is no login, server or cloud database.
+
+## 1. Open the app
+Open the app's web address (the GitHub Pages link) in **Safari** on iPhone or **Chrome** on Android.
+Do the first opening with internet. After that it works without internet.
+
+## 2. Install it on your phone
+- **iPhone:** open the link in Safari → tap the **Share** button → **Add to Home Screen** → **Add**.
+- **Android:** open the link in Chrome → tap **⋮** (top right) → **Add to Home screen** or **Install app** → **Install**.
+
+Always open it from the new **Store Visit** icon. On iPhone, the Home Screen app and Safari keep **separate records**,
+so do not record visits in both.
+
+## 3. Add your stores (once)
+Home → ⚙ (top right) → **Store list**.
+- Tap **CSV template**, open the file in Excel, fill in Store Name, Store Code, Region (Location is optional), save as CSV.
+- Tap **Import CSV** and choose the file. Importing again updates stores with the same code; it does not duplicate them.
+- Or add stores one at a time with **+ Add store**.
+
+## 4. Record a store visit
+1. Tap **NEW STORE VISIT**, choose the store, participants and purpose, then **START VISIT**.
+2. Tap **ADD OBSERVATION** → **TAKE PHOTO** → choose a category and type → add a short note
+   (use the microphone key on your keyboard to dictate).
+3. For follow-ups, choose type **Action** (or tick **Add a next step**) and fill in who, department, priority and date.
+4. Tap **SAVE OBSERVATION**. Repeat for each item.
+5. Tap **Complete Visit**, check the summary, then **CONFIRM & COMPLETE VISIT**.
+
+If the phone locks or the app closes, open it again and tap the **Unfinished visit** banner.
+
+## 5. Make and share reports
+- On a completed visit, tap **GENERATE VISIT REPORT** (or **Reports** tab → choose a visit).
+- Tap **SHARE REPORT**, choose Outlook or Gmail, check the message, then press Send. Nothing is sent automatically.
+  Some email apps take the PDF but not the message text. Tap **Copy email text** and paste it in.
+- If your phone cannot attach it, the app downloads the PDF, opens your email app, and you attach the file yourself.
+- **Reports** tab → **GENERATE OVERALL PDF** gives the year's totals, charts and insights.
+
+The PDF shows English and Malay text. Emoji and Chinese or Tamil characters appear as "?".
+
+## 6. Follow up
+**Actions** tab: tap **Update** on an action to change its status, date or owner. When completed you can add
+remarks and evidence photos. **Overdue only** lists late items.
+
+## 7. Back up and restore
+Your records exist **only on this phone**. If you clear browser data, delete the app, or lose the phone,
+they are gone unless you have a backup.
+
+- **Back up:** ⚙ → **CREATE BACKUP**. Keep the ZIP file somewhere other than the phone, such as your work computer.
+  Do this after every visit or at least weekly.
+- **Restore:** ⚙ → **RESTORE BACKUP** → choose the ZIP → keep **Merge** → **Restore now**.
+  **Replace** deletes what is on the phone first and asks you to confirm.
+
+The backup ZIP contains your photos and notes and is not password-protected, so store it carefully.
+Saved PDF reports are not in the backup; generate them again after restoring.
+
+Moving to a new phone: create a backup on the old one, install the app on the new one, then restore.
+
+---
+
+## For whoever maintains the code
+`npm install`, `npm run dev`, `npm run build`, `npm run lint`, `npm test` (end-to-end test; needs Microsoft Edge).
+Pushing to `main` builds and publishes through `.github/workflows/deploy.yml`
+(repository Settings → Pages → Source: **GitHub Actions**). Never commit store lists, backups, reports or photos.
+Publishing under a different web address makes records saved under the old address invisible there: back up first.
