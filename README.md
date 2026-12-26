@@ -4,7 +4,7 @@ A phone app for recording store visits: photos, observations, management decisio
 follow-up tracking. Everything you record stays on your phone. There is no login, server or cloud database.
 
 ## 1. Open the app
-Open the app's web address (the GitHub Pages link) in **Safari** on iPhone or **Chrome** on Android.
+Open **https://izwan-ai.github.io/manjaku-store-visit/** in **Safari** on iPhone or **Chrome** on Android.
 Do the first opening with internet. After that it works without internet.
 
 ## 2. Install it on your phone
