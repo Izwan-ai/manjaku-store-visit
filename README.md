@@ -7,6 +7,11 @@ follow-up tracking. Everything you record stays on your phone. There is no login
 Open **https://izwan-ai.github.io/manjaku-store-visit/** in **Safari** on iPhone or **Chrome** on Android.
 Do the first opening with internet. After that it works without internet.
 
+## Updates keep your records
+When a new version of the app is published, your visits, photos and settings stay on the phone. To get the update,
+open the app with internet, wait a few seconds, close it completely and open it again. Do **not** delete the app or
+clear browser data to update it, because that removes your records.
+
 ## 2. Install it on your phone
 - **iPhone:** open the link in Safari → tap the **Share** button → **Add to Home Screen** → **Add**.
 - **Android:** open the link in Chrome → tap **⋮** (top right) → **Add to Home screen** or **Install app** → **Install**.
@@ -61,6 +66,7 @@ Moving to a new phone: create a backup on the old one, install the app on the ne
 
 ## For whoever maintains the code
 `npm install`, `npm run dev`, `npm run build`, `npm run lint`, `npm test` (end-to-end test; needs Microsoft Edge).
+Before publishing, run `npm run test:upgrade` to confirm saved records survive the update.
 Pushing to `main` builds and publishes through `.github/workflows/deploy.yml`
 (repository Settings → Pages → Source: **GitHub Actions**). Never commit store lists, backups, reports or photos.
 Publishing under a different web address makes records saved under the old address invisible there: back up first.

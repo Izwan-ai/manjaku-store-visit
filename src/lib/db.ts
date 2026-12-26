@@ -17,6 +17,8 @@ export const db = new Dexie('manjaku-store-visit') as Dexie & {
   reports: EntityTable<SavedReport, 'id'>
 }
 
+// Records on users' phones live here. Never rename the database or edit version(1) after release:
+// add db.version(2) with an upgrade step, and run `npm run test:upgrade` before publishing.
 db.version(1).stores({
   stores: 'id, name, code',
   visits: 'id, storeId, date, status',

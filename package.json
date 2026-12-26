@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vite build && node tests/e2e.mjs"
+    "test": "vite build && node tests/e2e.mjs",
+    "test:upgrade": "node tests/upgrade.mjs"
   },
   "dependencies": {
     "dexie": "^4.4.7",
