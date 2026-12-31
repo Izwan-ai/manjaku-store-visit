@@ -43,6 +43,14 @@ const open = async () => {
   return page
 }
 const cacheNames = page => page.evaluate(() => caches.keys())
+/** page.waitForFunction does not wait for promises, so poll with evaluate, which does. */
+async function until(page, check, arg, message) {
+  for (let i = 0; i < 150; i++) {
+    if (await page.evaluate(check, arg)) return
+    await page.waitForTimeout(200)
+  }
+  throw new Error(message)
+}
 /** Every saved record, with a fingerprint of each photo. */
 const snapshot = page => page.evaluate(() => new Promise((done, fail) => {
   const request = indexedDB.open('manjaku-store-visit')
@@ -91,11 +99,15 @@ try {
 
   dist = resolve('dist') // the new version is published
   page = await open() // first opening downloads the update
-  await page.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting, null, { timeout: 30000 })
-    .catch(() => { throw new Error('No update was found. The two versions may be identical.') })
+  await until(page, async () => !!(await navigator.serviceWorker.getRegistration())?.waiting, null,
+    'No update was found. The two versions may be identical.')
   await page.close()
   page = await open() // second opening runs it
-  await page.waitForFunction(old => caches.keys().then(k => k.length === 1 && k[0] !== old), oldCache[0])
+  await until(page, old => caches.keys().then(k => k.length === 1 && k[0] !== old), oldCache[0], 'The new version never took over.')
+  await page.reload()
+  // Make sure the screen really is the new version, not the stored old one.
+  const script = readFileSync(join(dist, 'index.html'), 'utf8').match(/assets\/index-[\w-]+\.js/)[0]
+  assert.equal(await page.locator(`script[src$="${script}"]`).count(), 1, 'the new version is not on screen')
 
   assert.deepEqual(await snapshot(page), before)
   await page.getByText('Unfinished visit: TEST Upgrade Store').click()
@@ -104,6 +116,28 @@ try {
   await page.reload()
   await page.getByText('TEST keep me after the update').first().waitFor()
   console.log(`PASS  Updated from ${from}: store, visit, observation, action and photo unchanged, online and offline`)
+
+  // Publish one more version and install it with the button under Settings & Backup.
+  await ctx.setOffline(false)
+  execFileSync(process.execPath, [vite, 'build', '--outDir', 'test-output/next-version'], { stdio: 'ignore' })
+  const { builtAt } = JSON.parse(readFileSync('test-output/next-version/version.json', 'utf8'))
+  const saved = await snapshot(page)
+  dist = resolve('test-output/next-version')
+  await page.goto(`${url}#/settings`)
+  await page.getByRole('button', { name: 'Check for update' }).click()
+  await page.getByText('New version available').waitFor({ timeout: 30000 })
+  await page.getByText(/^Released \d{1,2} \w{3} \d{4}, /).waitFor()
+  await page.screenshot({ path: 'test-output/update-settings.png' })
+  await page.goto(`${url}#/`)
+  await page.getByRole('button', { name: 'Settings, update available' }).waitFor()
+  await page.screenshot({ path: 'test-output/update-home.png' })
+  await page.getByRole('button', { name: 'Settings, update available' }).click()
+  const shown = await page.evaluate(iso => new Date(iso).toLocaleTimeString('en-MY', { hour: 'numeric', minute: '2-digit' }), builtAt)
+  await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'UPDATE NOW' }).click()])
+  await page.getByText('This version:').filter({ hasText: shown }).waitFor()
+  assert.equal(await page.getByText('New version available').count(), 0)
+  assert.deepEqual(await snapshot(page), saved)
+  console.log('PASS  Update notice with date and time, Update button installs it, records unchanged')
 } catch (e) {
   failed = true
   console.log(`FAIL  ${e.message}`)

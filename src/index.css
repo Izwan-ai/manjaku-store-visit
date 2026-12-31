@@ -27,6 +27,9 @@ ul.card { padding-left: 32px; }
 .hero .icon-btn { color: var(--navy); }
 .hero .logo { display: block; width: 168px; max-width: 100%; height: auto; margin-bottom: 4px; }
 .icon-btn { background: transparent; border: 0; color: #fff; min-width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; }
+.icon-btn { position: relative; }
+.dot { position: absolute; top: 7px; right: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--red); border: 2px solid #fff; }
+.banner .btn { margin: 8px 0; }
 .grow { flex: 1; min-width: 0; }
 .row { display: flex; gap: 10px; align-items: center; }
 .between { justify-content: space-between; align-items: flex-start; }
@@ -83,12 +86,15 @@ p, strong, li, dd { overflow-wrap: anywhere; }
 
 input:not([type=checkbox], [type=radio], [type=file]), select, textarea { width: 100%; min-height: 48px; padding: 10px 12px; border: 1.5px solid #c5ccdb; border-radius: 10px; background: #fff; }
 input.grow { width: auto; }
+input[type=date] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; height: 48px; }
+input[type=date]::-webkit-date-and-time-value { text-align: left; margin: 0; }
 textarea { resize: vertical; }
 .field { display: block; }
 .field > span { display: block; font-weight: 650; font-size: .9rem; margin-bottom: 4px; }
 .check { display: flex; gap: 10px; align-items: center; min-height: 44px; font-weight: 600; }
 .check input { width: 22px; height: 22px; accent-color: var(--pink); flex: none; }
-.filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.filters > * { min-width: 0; }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .choices button, .tabs button { min-height: 44px; padding: 8px 14px; border: 1.5px solid #c5ccdb; background: #fff; border-radius: 99px; font-weight: 600; font-size: .92rem; }
 .choices button.on, .tabs button.on { background: var(--navy); border-color: var(--navy); color: #fff; }

@@ -3,13 +3,15 @@ import { useState } from 'react'
 import { db, getSettings, updateSettings } from '../lib/db'
 import { go } from '../lib/router'
 import { run } from '../lib/toast'
-import { fmtDate, isOverdue, localDate } from '../lib/util'
+import { useUpdate } from '../lib/update'
+import { fmtDate, fmtDateTime, isOverdue, localDate } from '../lib/util'
 import { Empty, Icon } from '../ui'
 import { VisitCard } from './VisitCard'
 import { loadVisitCards } from './visitCards'
 
 export default function Home() {
   const [editTarget, setEditTarget] = useState(false)
+  const update = useUpdate()
   const data = useLiveQuery(async () => {
     const [settings, cards, actions] = await Promise.all([getSettings(), loadVisitCards(), db.actions.toArray()])
     return { settings, cards, actions }
@@ -36,9 +38,17 @@ export default function Home() {
           <h1>Store Visit</h1>
           <p>Year: {settings.reportingYear}</p>
         </div>
-        <button className="icon-btn" aria-label="Settings" onClick={() => go('settings')}><Icon name="settings" /></button>
+        <button className="icon-btn" aria-label={update.ready ? 'Settings, update available' : 'Settings'} onClick={() => go('settings')}>
+          <Icon name="settings" />{update.ready && <i className="dot" />}
+        </button>
       </header>
       <main>
+        {update.ready && (
+          <button className="banner warn" onClick={() => go('settings')}>
+            <strong>Update available</strong>
+            <span>{update.builtAt && `Released ${fmtDateTime(update.builtAt)} · `}Tap to open Settings & Backup</span>
+          </button>
+        )}
         {unfinished.map(c => (
           <button key={c.visit.id} className="banner" onClick={() => go(`visit/${c.visit.id}`)}>
             <strong>Unfinished visit: {c.store}</strong>

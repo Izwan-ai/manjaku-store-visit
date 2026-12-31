@@ -7,6 +7,7 @@ import { go } from '../lib/router'
 import { run, toast } from '../lib/toast'
 import { errorMessage, fmtDate, localDate, plural } from '../lib/util'
 import { Field, Header } from '../ui'
+import AppVersion from './AppVersion'
 
 function Storage() {
   const [info, setInfo] = useState('Checking…')
@@ -120,6 +121,7 @@ export default function Settings() {
     <>
       <Header title="Settings & Backup" back="" />
       <main>
+        <AppVersion />
         <BackupSection />
         <h2>Stores</h2>
         <button className="btn outline wide" onClick={() => go('stores')}>Store list (add, edit, import CSV)</button>

@@ -23,6 +23,9 @@ export const fmtDate = (ymd: string): string => {
   return `${d} ${MONTHS[m - 1]} ${y}`
 }
 
+/** "31 Dec 2026, 11:49 am" */
+export const fmtDateTime = (iso: string): string => `${fmtDate(localDate(new Date(iso)))}, ${fmtTime(iso)}`
+
 export const fmtTime = (iso: string): string =>
   iso ? new Date(iso).toLocaleTimeString('en-MY', { hour: 'numeric', minute: '2-digit' }) : '—'
 

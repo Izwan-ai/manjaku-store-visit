@@ -8,9 +8,10 @@ Open **https://izwan-ai.github.io/manjaku-store-visit/** in **Safari** on iPhone
 Do the first opening with internet. After that it works without internet.
 
 ## Updates keep your records
-When a new version of the app is published, your visits, photos and settings stay on the phone. To get the update,
-open the app with internet, wait a few seconds, close it completely and open it again. Do **not** delete the app or
-clear browser data to update it, because that removes your records.
+When a new version is published, a red dot appears on the settings icon with an **Update available** notice.
+Tap ⚙ → **UPDATE NOW**. The notice shows the date and time the version was released, and the screen always shows the
+date and time of the version you are using. Your visits, photos and stores stay on the phone.
+Do **not** delete the app or clear browser data to update it, because that removes your records.
 
 ## 2. Install it on your phone
 - **iPhone:** open the link in Safari → tap the **Share** button → **Add to Home Screen** → **Add**.
