@@ -9,9 +9,9 @@ export function StoreForm({ store, initialName = '', onSaved, onClose }: {
   store?: Store; initialName?: string; onSaved: (s: Store) => void; onClose: () => void
 }) {
   const [f, setF] = useState<Store>(store ?? { id: uid(), name: initialName, code: '', region: '', location: '' })
-  const input = (key: 'name' | 'code' | 'region' | 'location', label: string) => (
+  const input = (key: 'name' | 'code' | 'region' | 'location' | 'manager' | 'storeType', label: string) => (
     <Field label={label}>
-      <input value={f[key]} onChange={e => setF({ ...f, [key]: e.target.value })} />
+      <input value={f[key] ?? ''} onChange={e => setF({ ...f, [key]: e.target.value })} />
     </Field>
   )
   const save = () => run(async () => {
@@ -30,6 +30,8 @@ export function StoreForm({ store, initialName = '', onSaved, onClose }: {
       {input('code', 'Store code')}
       {input('region', 'Region')}
       {input('location', 'Location (optional)')}
+      {input('manager', 'RSOM / Area Manager (optional)')}
+      {input('storeType', 'Store type (optional)')}
       <div className="row">
         <button className="btn outline grow" onClick={onClose}>Cancel</button>
         <button className="btn navy grow" onClick={save}>Save store</button>

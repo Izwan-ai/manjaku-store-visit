@@ -119,15 +119,14 @@ export default function Settings() {
   )
   return (
     <>
-      <Header title="Settings & Backup" back="" />
+      <Header title="Settings & Backup" />
       <main>
         <AppVersion />
-        <BackupSection />
-        <h2>Stores</h2>
-        <button className="btn outline wide" onClick={() => go('stores')}>Store list (add, edit, import CSV)</button>
-        <h2>Preferences</h2>
+        <h2>Data input</h2>
+        <button className="btn primary big wide" onClick={() => go('stores')}>Store list (load, add, edit, import)</button>
         {number('visitTarget', 'Visit target', 1)}
         {number('reportingYear', 'Reporting year', 2000)}
+        <BackupSection />
         <h2>Storage on this phone</h2>
         <Storage />
         <p className="muted">

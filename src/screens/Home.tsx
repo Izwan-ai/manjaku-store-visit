@@ -43,9 +43,6 @@ export default function Home() {
           <img className="logo" src="./logo.png" alt="Manjaku – Think baby, Think Manjaku" />
           <h1>Store Visit</h1>
         </div>
-        <button className="icon-btn" aria-label={update.ready ? 'Settings, update available' : 'Settings'} onClick={() => go('settings')}>
-          <Icon name="settings" />{update.ready && <i className="dot" />}
-        </button>
       </header>
       <main>
         {inSafari && (

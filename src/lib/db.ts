@@ -30,8 +30,13 @@ db.version(1).stores({
   reports: 'id, visitId',
 })
 
+// Version 2 changes no tables. It moves phones still on the old default target of 30 to 56, once.
+db.version(2).upgrade(tx => tx.table('settings').toCollection().modify((s: Settings) => {
+  if (s.visitTarget === 30) s.visitTarget = 56
+}))
+
 export const DEFAULT_SETTINGS: Settings = {
-  id: 'main', visitTarget: 30, reportingYear: 2027, lastBackupDate: '', completedSinceBackup: 0,
+  id: 'main', visitTarget: 56, reportingYear: 2027, lastBackupDate: '', completedSinceBackup: 0,
 }
 
 export const getSettings = async (): Promise<Settings> =>

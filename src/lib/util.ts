@@ -26,6 +26,9 @@ export const fmtDate = (ymd: string): string => {
 /** "31 Dec 2026, 11:49 am" */
 export const fmtDateTime = (iso: string): string => `${fmtDate(localDate(new Date(iso)))}, ${fmtTime(iso)}`
 
+/** Opening dates are sometimes known only to the year. */
+export const fmtOpened = (v = ''): string => (v.length > 4 ? fmtDate(v) : v)
+
 export const fmtTime = (iso: string): string =>
   iso ? new Date(iso).toLocaleTimeString('en-MY', { hour: 'numeric', minute: '2-digit' }) : '—'
 

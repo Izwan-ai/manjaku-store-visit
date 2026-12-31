@@ -119,7 +119,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
   return {
     createdAt: String(json.createdAt ?? ''),
     settings: {
-      visitTarget: Number(settings.visitTarget) || 30,
+      visitTarget: Number(settings.visitTarget) || 56,
       reportingYear: Number(settings.reportingYear) || 2027,
     },
     data: { stores, visits, observations, actions } as unknown as Backup['data'],

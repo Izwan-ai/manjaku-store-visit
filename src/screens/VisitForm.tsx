@@ -77,6 +77,7 @@ function VisitForm({ visit }: { visit?: Visit }) {
             <div>
               <strong>{selected.name}</strong>
               <div className="muted">Store code: {selected.code || '—'}{selected.region && ` · ${selected.region}`}</div>
+              {(selected.manager || selected.storeType) && <div className="muted">{[selected.storeType, selected.manager && `RSOM/AM: ${selected.manager}`].filter(Boolean).join(' · ')}</div>}
             </div>
             <button className="btn small outline" onClick={() => setStoreId('')}>Change</button>
           </div>

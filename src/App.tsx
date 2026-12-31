@@ -19,7 +19,7 @@ import Visits from './screens/Visits'
 import { Icon, NavBar, ToastHost } from './ui'
 
 const TAB: Record<string, string> = {
-  '': '', new: '', settings: '', stores: '',
+  '': '', new: '', settings: 'settings', stores: 'settings',
   visits: 'visits', visit: 'visits', obs: 'visits', summary: 'visits', score: 'visits', 'edit-visit': 'visits',
   actions: 'actions', reports: 'reports', report: 'reports',
 }

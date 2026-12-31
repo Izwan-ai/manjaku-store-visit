@@ -39,6 +39,11 @@ export interface Store {
   code: string
   region: string
   location: string
+  // From the company store list; stores added by hand may not have them.
+  manager?: string
+  openingDate?: string // YYYY-MM-DD, or just the year
+  concept?: string
+  storeType?: string
 }
 export interface Visit {
   id: string

@@ -3,7 +3,7 @@ import autoTable, { type RowInput } from 'jspdf-autotable'
 import type { VisitBundle } from '../lib/db'
 import { SCORE_NOTE, scoreOf } from '../lib/score'
 import { CATEGORIES, type Photo } from '../lib/types'
-import { duration, fmtDate, fmtTime, isOverdue, localDate, sortActions } from '../lib/util'
+import { duration, fmtDate, fmtOpened, fmtTime, isOverdue, localDate, sortActions } from '../lib/util'
 import { insights, visitSummary, type Bar, type Overall } from './data'
 
 const NAVY: [number, number, number] = [20, 40, 92]
@@ -165,6 +165,9 @@ export async function visitPdf(b: VisitBundle): Promise<{ blob: Blob; name: stri
   w.table(null, [
     ['Store name', store.name], ['Store code', store.code || '—'], ['Region', store.region || '—'],
     ...(store.location ? [['Location', store.location]] : []),
+    ...(store.manager ? [['RSOM / Area Manager', store.manager]] : []),
+    ...(store.storeType ? [['Store type', [store.storeType, store.concept].filter(Boolean).join(' · ')]] : []),
+    ...(store.openingDate ? [['Opened', fmtOpened(store.openingDate)]] : []),
   ], { 0: { cellWidth: 45, fontStyle: 'bold' } })
 
   w.heading('Visit Date and Participants')

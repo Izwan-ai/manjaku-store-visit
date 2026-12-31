@@ -8,8 +8,8 @@ Open **https://izwan-ai.github.io/manjaku-store-visit/** in **Safari** on iPhone
 Do the first opening with internet. After that it works without internet.
 
 ## Updates keep your records
-When a new version is published, a red dot appears on the settings icon with an **Update available** notice.
-Tap ⚙ → **UPDATE NOW**. The notice shows the date and time the version was released, and the screen always shows the
+When a new version is published, a red dot appears on the Settings tab with an **Update available** notice.
+Tap **Settings** → **UPDATE NOW**. The notice shows the date and time the version was released, and the screen always shows the
 date and time of the version you are using. Your visits, photos and stores stay on the phone.
 Do **not** delete the app or clear browser data to update it, because that removes your records.
 
@@ -26,10 +26,13 @@ safe and do not share it: anyone with the code and the app address can read the 
 enter the code again. To change the built-in list, run `node scripts/lock-stores.mjs <file.csv>` and publish.
 
 You can also manage stores yourself:
-Home → ⚙ (top right) → **Store list**.
+**Settings** tab → **Store list**.
 - Tap **CSV template**, open the file in Excel, fill in Store Name, Store Code, Region (Location is optional), save as CSV.
 - Tap **Import CSV** and choose the file. Importing again updates stores with the same code; it does not duplicate them.
 - Or add stores one at a time with **+ Add store**.
+
+The five tabs are **Home, Visits, Actions, Reports** and **Settings**. Data input (store list, visit target,
+reporting year), backup and updates are all under **Settings**. The visit target starts at 56.
 
 ## 4. Record a store visit
 1. Tap **NEW STORE VISIT**, choose the store, participants and purpose, then **START VISIT**.
@@ -65,9 +68,9 @@ remarks and evidence photos. **Overdue only** lists late items.
 Your records exist **only on this phone**. If you clear browser data, delete the app, or lose the phone,
 they are gone unless you have a backup.
 
-- **Back up:** ⚙ → **CREATE BACKUP**. Keep the ZIP file somewhere other than the phone, such as your work computer.
+- **Back up:** **Settings** → **CREATE BACKUP**. Keep the ZIP file somewhere other than the phone, such as your work computer.
   Do this after every visit or at least weekly.
-- **Restore:** ⚙ → **RESTORE BACKUP** → choose the ZIP → keep **Merge** → **Restore now**.
+- **Restore:** **Settings** → **RESTORE BACKUP** → choose the ZIP → keep **Merge** → **Restore now**.
   **Replace** deletes what is on the phone first and asks you to confirm.
 
 The backup ZIP contains your photos and notes and is not password-protected, so store it carefully.

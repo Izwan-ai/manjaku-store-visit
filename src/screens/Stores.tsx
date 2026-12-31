@@ -5,7 +5,7 @@ import { db } from '../lib/db'
 import { download } from '../lib/files'
 import { run, toast } from '../lib/toast'
 import type { Store } from '../lib/types'
-import { plural } from '../lib/util'
+import { fmtOpened, plural } from '../lib/util'
 import { Empty, Header } from '../ui'
 import { StoreForm } from './StoreForm'
 import UnlockStores from './UnlockStores'
@@ -57,7 +57,9 @@ export default function Stores() {
           <div className="card row between" key={s.id}>
             <div>
               <strong>{s.name}</strong>
-              <div className="muted">{[s.code, s.region, s.location].filter(Boolean).join(' · ') || 'No code or region'}</div>
+              <div className="muted">{[s.code, s.region, s.storeType, s.concept].filter(Boolean).join(' · ') || 'No code or region'}</div>
+              {(s.manager || s.openingDate) && <div className="muted">{[s.manager && `RSOM/AM: ${s.manager}`, s.openingDate && `Opened ${fmtOpened(s.openingDate)}`].filter(Boolean).join(' · ')}</div>}
+              {s.location && <div className="muted">{s.location}</div>}
             </div>
             <div className="row">
               <button className="btn small outline" onClick={() => setEditing(s)}>Edit</button>

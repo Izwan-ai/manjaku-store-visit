@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { getToast, subscribeToast } from './lib/toast'
 import { go } from './lib/router'
+import { useUpdate } from './lib/update'
 import type { Priority } from './lib/types'
 
 const PATHS: Record<string, string> = {
@@ -33,13 +34,16 @@ export const Header = ({ title, sub, back, right }: { title: string; sub?: strin
 )
 
 export function NavBar({ active }: { active: string }) {
-  const tabs = [['', 'Home', 'home'], ['visits', 'Visits', 'visits'], ['actions', 'Actions', 'actions'], ['reports', 'Reports', 'reports']]
+  const update = useUpdate()
+  const tabs = [['', 'Home', 'home'], ['visits', 'Visits', 'visits'], ['actions', 'Actions', 'actions'], ['reports', 'Reports', 'reports'], ['settings', 'Settings', 'settings']]
   return (
     <nav className="nav">
       {tabs.map(([path, label, icon]) => (
         <button key={label} className={active === path ? 'on' : ''} onClick={() => go(path)}
-          aria-current={active === path ? 'page' : undefined}>
+          aria-current={active === path ? 'page' : undefined}
+          aria-label={path === 'settings' && update.ready ? 'Settings, update available' : undefined}>
           <Icon name={icon} />
+          {path === 'settings' && update.ready && <i className="dot" />}
           <span>{label}</span>
         </button>
       ))}

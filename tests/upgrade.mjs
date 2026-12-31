@@ -92,7 +92,17 @@ try {
   await button('SAVE OBSERVATION').click()
   await page.getByText('Observation saved').waitFor()
 
+  // A phone still on the old default target of 30 (saved as a real setting).
+  await page.goto(`${url}#/`)
+  await button('Edit visit target').click()
+  await page.getByLabel('Visit target').fill('31')
+  await page.getByLabel('Visit target').fill('30')
+  await page.getByLabel('Visit target').press('Enter')
+  await page.getByRole('button', { name: 'Edit visit target' }).waitFor()
+  await page.goto(`${url}#/visit/${(await snapshot(page)).visits[0].id}`)
+
   const before = await snapshot(page)
+  assert.equal(before.settings[0].visitTarget, 30)
   const oldCache = await cacheNames(page)
   assert.equal(before.photos.length, 1)
   await page.close() // the user closes the app
@@ -109,6 +119,7 @@ try {
   const script = readFileSync(join(dist, 'index.html'), 'utf8').match(/assets\/index-[\w-]+\.js/)[0]
   assert.equal(await page.locator(`script[src$="${script}"]`).count(), 1, 'the new version is not on screen')
 
+  before.settings[0].visitTarget = 56 // the one intended change
   assert.deepEqual(await snapshot(page), before)
   await page.getByText('Unfinished visit: TEST Upgrade Store').click()
   await page.getByText('TEST keep me after the update').first().waitFor()

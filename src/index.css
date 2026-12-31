@@ -28,7 +28,8 @@ ul.card { padding-left: 32px; }
 .hero .logo { display: block; width: 168px; max-width: 100%; height: auto; margin-bottom: 4px; }
 .icon-btn { background: transparent; border: 0; color: #fff; min-width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; }
 .icon-btn { position: relative; }
-.dot { position: absolute; top: 7px; right: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--red); border: 2px solid #fff; }
+.nav button { position: relative; }
+.dot { position: absolute; top: 8px; right: calc(50% - 18px); width: 12px; height: 12px; border-radius: 50%; background: var(--red); border: 2px solid #fff; }
 .banner .btn { margin: 8px 0; }
 .grow { flex: 1; min-width: 0; }
 .row { display: flex; gap: 10px; align-items: center; }
@@ -132,7 +133,7 @@ pre.email { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-
   background: #fff; border-top: 1px solid var(--line); padding: 10px 16px; display: flex; flex-direction: column; gap: 8px; }
 .fab { position: fixed; z-index: 9; right: max(16px, calc(50% - 304px)); bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 12px);
   display: flex; align-items: center; gap: 6px; min-height: 56px; padding: 0 20px; border-radius: 99px; border: 0; background: var(--pink); color: #fff; font-weight: 700; box-shadow: 0 6px 16px rgb(0 0 0 / .25); }
-.nav { position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 640px; display: grid; grid-template-columns: repeat(4, 1fr);
+.nav { position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 640px; display: grid; grid-template-columns: repeat(5, 1fr);
   background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
 .nav button { height: var(--nav); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; background: none; color: var(--muted); font-size: .75rem; font-weight: 650; }
 .nav button.on { color: var(--pink); }

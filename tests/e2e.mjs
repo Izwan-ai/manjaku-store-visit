@@ -82,11 +82,11 @@ try {
   await step('Home screen: empty state and editable target', async () => {
     await see(page, 'No visits yet')
     await button(page, 'Edit visit target').click()
-    await page.getByLabel('Visit target').fill('32')
+    await page.getByLabel('Visit target').fill('60')
     await page.getByLabel('Visit target').press('Enter')
-    await see(page, '32')
+    await see(page, '60')
     await button(page, 'Edit visit target').click()
-    await page.getByLabel('Visit target').fill('30')
+    await page.getByLabel('Visit target').fill('56')
     await page.getByLabel('Visit target').press('Enter')
     await shot(page, '01-home-empty')
   })
@@ -332,7 +332,7 @@ try {
     await page.getByLabel('Reporting year').selectOption('2027')
     await see(page, 'Management overview')
     const overview = await page.locator('dl.grid').textContent()
-    for (const part of ['Visit target30', 'Completed visits1', 'Remaining visits29', 'Total observations1', 'Overdue actions1', 'Closure rate0%'])
+    for (const part of ['Visit target56', 'Completed visits1', 'Remaining visits55', 'Total observations1', 'Overdue actions1', 'Closure rate0%'])
       assert.ok(overview.includes(part), `${part} not in ${overview}`)
     await button(page, 'GENERATE OVERALL PDF').click()
     await page.locator('.preview canvas').first().waitFor({ timeout: 30000 })
@@ -492,7 +492,7 @@ try {
   await step('Desktop width has no sideways scrolling; small phone too', async () => {
     for (const [w, h] of [[1280, 800], [320, 640]]) {
       await page.setViewportSize({ width: w, height: h })
-      for (const label of ['Home', 'Visits', 'Actions', 'Reports']) {
+      for (const label of ['Home', 'Visits', 'Actions', 'Reports', 'Settings']) {
         await nav(page, label)
         await page.waitForTimeout(250)
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label} overflows at ${w}px`)

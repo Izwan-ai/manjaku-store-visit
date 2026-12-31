@@ -2,7 +2,7 @@ import { db } from './db'
 import type { Store } from './types'
 import { uid } from './util'
 
-export const CSV_TEMPLATE = 'Store Name,Store Code,Region,Location\r\n'
+export const CSV_TEMPLATE = 'Store Name,Store Code,Region,Location,Manager,Opening Date,Concept,Store Type\r\n'
 
 export function parseCsv(text: string): string[][] {
   const rows: string[][] = []
@@ -40,6 +40,12 @@ export async function importStores(text: string): Promise<{ added: number; updat
   const iCode = col('store code', 'code')
   const iRegion = col('region')
   const iLocation = col('location', 'address')
+  const extras = {
+    manager: col('manager', 'rsom/am name', 'rsom/am'),
+    openingDate: col('opening date'),
+    concept: col('store concept', 'concept'),
+    storeType: col('store type', 'type'),
+  }
   if (iName < 0) throw new Error('The first row must contain a "Store Name" column. Use the CSV template.')
 
   const result = { added: 0, updated: 0, skipped: 0 }
@@ -59,6 +65,8 @@ export async function importStores(text: string): Promise<{ added: number; updat
         region: value(iRegion) || match?.region || '',
         location: value(iLocation) || match?.location || '',
       }
+      for (const [field, i] of Object.entries(extras) as [keyof typeof extras, number][])
+        next[field] = value(i) || match?.[field] || ''
       await db.stores.put(next)
       if (match) { all[all.indexOf(match)] = next; result.updated++ }
       else { all.push(next); result.added++ }

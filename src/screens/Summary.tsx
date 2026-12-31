@@ -46,6 +46,8 @@ function View({ b, reports }: { b: VisitBundle; reports: { id: string; name: str
           <dt>Store</dt><dd>{store.name}</dd>
           <dt>Store code</dt><dd>{store.code || '—'}</dd>
           <dt>Region</dt><dd>{store.region || '—'}</dd>
+          {store.manager && <><dt>RSOM / AM</dt><dd>{store.manager}</dd></>}
+          {store.storeType && <><dt>Store type</dt><dd>{store.storeType}</dd></>}
           <dt>Visit date</dt><dd>{fmtDate(visit.date)}</dd>
           <dt>Purpose</dt><dd>{visit.purpose}</dd>
           <dt>Participants</dt><dd>{visit.participants.join(', ')}</dd>
