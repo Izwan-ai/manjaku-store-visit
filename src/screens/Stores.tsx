@@ -8,6 +8,7 @@ import type { Store } from '../lib/types'
 import { plural } from '../lib/util'
 import { Empty, Header } from '../ui'
 import { StoreForm } from './StoreForm'
+import UnlockStores from './UnlockStores'
 
 export default function Stores() {
   const stores = useLiveQuery(async () => (await db.stores.toArray()).sort((a, b) => a.name.localeCompare(b.name)))
@@ -36,6 +37,7 @@ export default function Stores() {
     <>
       <Header title="Store List" back="settings" />
       <main>
+        <UnlockStores />
         {editing === 'new' ? form() : <button className="btn primary wide" onClick={() => setEditing('new')}>+ Add store</button>}
         <div className="row">
           <label className="btn outline grow">

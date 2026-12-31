@@ -7,6 +7,7 @@ import { useUpdate } from '../lib/update'
 import { fmtDate, fmtDateTime, isOverdue, localDate } from '../lib/util'
 import { Empty, Icon } from '../ui'
 import { VisitCard } from './VisitCard'
+import UnlockStores from './UnlockStores'
 import { loadVisitCards } from './visitCards'
 
 export default function Home() {
@@ -53,12 +54,10 @@ export default function Home() {
             <span>Records saved here are separate from the Home Screen icon. Use the Store Visit icon to see your data.</span>
           </p>
         )}
-        {!stores && !cards.length && (
-          <button className="banner" onClick={() => go('settings')}>
-            <strong>No stores saved here yet</strong>
-            <span>Have a backup? Tap to restore it. If not, import your store list.</span>
-          </button>
-        )}
+        {!stores && <>
+          <UnlockStores />
+          <button className="btn small ghost" onClick={() => go('settings')}>Have a backup? Restore it</button>
+        </>}
         {update.ready && (
           <button className="banner warn" onClick={() => go('settings')}>
             <strong>Update available</strong>

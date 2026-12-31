@@ -94,6 +94,10 @@ try {
   await step('Store list: CSV import, update by code, template, search', async () => {
     await button(page, 'Settings').click()
     await button(page, /Store list/).click()
+    await page.getByLabel('Unlock code').fill('WRONG-CODE')
+    await button(page, 'Load store list').click()
+    await see(page, 'That code is not correct')
+    assert.equal((await rows(page, 'stores')).length, 0)
     const csv = 'Store Name,Store Code,Region,Location\r\n"TEST Store One, Mall",T001,Central,Level 1\r\nTEST Store Two,T002,North,\r\n'
     await page.getByTestId('csv-input').setInputFiles({ name: 's.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) })
     await see(page, '2 added')

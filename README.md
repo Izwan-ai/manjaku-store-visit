@@ -21,6 +21,11 @@ Always open it from the new **Store Visit** icon. On iPhone, the Home Screen app
 so do not record visits in both.
 
 ## 3. Add your stores (once)
+On the Home screen, type your unlock code under **Manjaku store list** and tap **Load store list**. Keep the code somewhere
+safe and do not share it: anyone with the code and the app address can read the list. If the phone's data is ever lost,
+enter the code again. To change the built-in list, run `node scripts/lock-stores.mjs <file.csv>` and publish.
+
+You can also manage stores yourself:
 Home → ⚙ (top right) → **Store list**.
 - Tap **CSV template**, open the file in Excel, fill in Store Name, Store Code, Region (Location is optional), save as CSV.
 - Tap **Import CSV** and choose the file. Importing again updates stores with the same code; it does not duplicate them.

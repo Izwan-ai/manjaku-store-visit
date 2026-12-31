@@ -36,3 +36,6 @@ test-output
 
 # Local tool settings
 .claude
+
+# The code that opens the built-in store list. Never commit it.
+Manjaku_unlock_code.txt
