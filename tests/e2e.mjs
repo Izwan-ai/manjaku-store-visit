@@ -379,6 +379,11 @@ try {
     return data
   }
   await step('Backup: ZIP contains all records and photos', async () => {
+    await nav(page, 'Home')
+    await button(page, 'Edit visit target').click()
+    await page.getByLabel('Visit target').fill('45')
+    await page.reload() // saved even though the box was never left
+    await see(page, 'of 45 visits completed')
     before = await snapshot(page)
     await nav(page, 'Home')
     await button(page, 'Settings').click()
@@ -419,6 +424,7 @@ try {
     await shot(fresh.page, '11-restore')
     await button(fresh.page, 'Restore now').click()
     await see(fresh.page, 'Restore complete: 2 visits added')
+    assert.equal((await rows(fresh.page, 'settings'))[0].visitTarget, 45) // Merge brings the target back
     assert.deepEqual(await snapshot(fresh.page), before)
     await fresh.ctx.close()
   })

@@ -136,6 +136,9 @@ export async function restoreBackup(backup: Backup, mode: 'merge' | 'replace') {
         .map(t => t.clear()))
       await updateSettings({ ...backup.settings, completedSinceBackup: 0 })
     }
+    else if (!(await db.settings.get('main'))) {
+      await updateSettings(backup.settings)
+    }
     const { data } = backup
     // The same store may exist here under a different ID (for example, imported from CSV on a new phone).
     const existing = await db.stores.toArray()

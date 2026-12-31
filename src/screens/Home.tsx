@@ -13,11 +13,16 @@ export default function Home() {
   const [editTarget, setEditTarget] = useState(false)
   const update = useUpdate()
   const data = useLiveQuery(async () => {
-    const [settings, cards, actions] = await Promise.all([getSettings(), loadVisitCards(), db.actions.toArray()])
-    return { settings, cards, actions }
+    const [settings, cards, actions, stores] = await Promise.all([
+      getSettings(), loadVisitCards(), db.actions.toArray(), db.stores.count(),
+    ])
+    return { settings, cards, actions, stores }
   })
   if (!data) return null
-  const { settings, cards, actions } = data
+  const { settings, cards, actions, stores } = data
+  // On iPhone, Safari and the Home Screen icon each keep their own records.
+  const inSafari = /iPhone|iPad|iPod/.test(navigator.userAgent) &&
+    (navigator as Navigator & { standalone?: boolean }).standalone !== true
   const completed = cards.filter(c => c.visit.status === 'Completed' && c.visit.date.startsWith(`${settings.reportingYear}-`))
   const unfinished = cards.filter(c => c.visit.status === 'In Progress')
   const open = actions.filter(a => a.status !== 'Completed').length
@@ -42,6 +47,18 @@ export default function Home() {
         </button>
       </header>
       <main>
+        {inSafari && (
+          <p className="banner warn">
+            <strong>You are in Safari</strong>
+            <span>Records saved here are separate from the Home Screen icon. Use the Store Visit icon to see your data.</span>
+          </p>
+        )}
+        {!stores && !cards.length && (
+          <button className="banner" onClick={() => go('settings')}>
+            <strong>No stores saved here yet</strong>
+            <span>Have a backup? Tap to restore it. If not, import your store list.</span>
+          </button>
+        )}
         {update.ready && (
           <button className="banner warn" onClick={() => go('settings')}>
             <strong>Update available</strong>
@@ -67,11 +84,11 @@ export default function Home() {
           <div className="stat">
             {editTarget ? (
               <input type="number" inputMode="numeric" min={1} autoFocus defaultValue={settings.visitTarget} aria-label="Visit target"
-                onBlur={e => {
+                onChange={e => {
                   const n = Math.round(Number(e.target.value))
                   if (n > 0) run(() => updateSettings({ visitTarget: n }))
-                  setEditTarget(false)
                 }}
+                onBlur={() => setEditTarget(false)}
                 onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()} />
             ) : (
               <button className="value" onClick={() => setEditTarget(true)} aria-label="Edit visit target">

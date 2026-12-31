@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect } from 'react'
 import { db } from './lib/db'
 import { go, useRoute } from './lib/router'
-import { toast } from './lib/toast'
+import { askPersistence, toast } from './lib/toast'
 import { errorMessage } from './lib/util'
 import Actions from './screens/Actions'
 import ActiveVisit from './screens/ActiveVisit'
@@ -56,6 +56,7 @@ export default function App() {
     addEventListener('unhandledrejection', report)
     // If the database cannot open (for example private browsing), say so.
     db.open().catch(() => toast('This browser is not allowing the app to store data. Turn off private browsing.', true))
+    askPersistence()
     return () => removeEventListener('unhandledrejection', report)
   }, [])
 

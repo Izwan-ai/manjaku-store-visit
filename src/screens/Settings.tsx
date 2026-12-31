@@ -109,12 +109,12 @@ export default function Settings() {
   if (!settings) return null
   const number = (key: 'visitTarget' | 'reportingYear', label: string, min: number) => (
     <Field label={label}>
-      <input type="number" inputMode="numeric" defaultValue={settings[key]} key={settings[key]}
-        onBlur={e => {
+      <input type="number" inputMode="numeric" defaultValue={settings[key]}
+        onChange={e => {
           const n = Math.round(Number(e.target.value))
           if (n >= min) run(() => updateSettings({ [key]: n }))
-          else e.target.value = String(settings[key])
-        }} />
+        }}
+        onBlur={e => { if (!(Number(e.target.value) >= min)) e.target.value = String(settings[key]) }} />
     </Field>
   )
   return (
