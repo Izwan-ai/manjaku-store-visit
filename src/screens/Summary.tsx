@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { completeVisit, db, deleteVisit, loadVisit, type VisitBundle } from '../lib/db'
 import { go } from '../lib/router'
+import { SCORE_NOTE, scoreOf } from '../lib/score'
 import { run, toast } from '../lib/toast'
 import { CATEGORIES } from '../lib/types'
 import { duration, fmtDate, fmtTime, isOverdue, plural, sortActions } from '../lib/util'
@@ -21,6 +22,7 @@ function View({ b, reports }: { b: VisitBundle; reports: { id: string; name: str
   const { visit, store, observations, actions, photos, newDraft } = b
   const [busy, setBusy] = useState(false)
   const completed = visit.status === 'Completed'
+  const score = scoreOf(visit)
   const decisions = visitSummary(b).decisions
 
   const report = () => run(async () => {
@@ -58,6 +60,21 @@ function View({ b, reports }: { b: VisitBundle; reports: { id: string; name: str
           <div className="stat"><b>{photos.length}</b><span>Photographs</span></div>
           <div className="stat"><b>{decisions.length}</b><span>Management decisions</span></div>
           <div className="stat"><b>{actions.length}</b><span>Action items</span></div>
+        </div>
+
+        <h2>Scorecard & closing review</h2>
+        <div className="card">
+          {score ? <>
+            <div className="score-head"><b>{score.percent}%</b><span>{score.rated.length} areas rated</span></div>
+            {score.rated.map(r => (
+              <div className="row between line" key={r.area}><span>{r.area}</span><span className={`tag r-${r.rating}`}>{r.rating}</span></div>
+            ))}
+            <p className="muted">{SCORE_NOTE}</p>
+          </> : <p className="muted">Store areas were not rated.</p>}
+          {visit.highlights && <p><strong>What went well:</strong> {visit.highlights}</p>}
+          {visit.closingComment && <p><strong>Overall comment:</strong> {visit.closingComment}</p>}
+          {visit.acknowledgedBy && <p><strong>Reviewed with:</strong> {visit.acknowledgedBy}</p>}
+          <button className="btn small outline wide" onClick={() => go(`score/${visit.id}`)}>{score ? 'Edit' : 'Fill in scorecard'}</button>
         </div>
 
         <h2>Key findings</h2>

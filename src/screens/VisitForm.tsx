@@ -6,6 +6,7 @@ import { askPersistence, run, toast } from '../lib/toast'
 import { PARTICIPANTS, PURPOSES, type Store, type Visit } from '../lib/types'
 import { localDate, uid } from '../lib/util'
 import { Choices, Empty, Field, Header } from '../ui'
+import Briefing from './Briefing'
 import { StoreForm } from './StoreForm'
 
 /** Used both to start a visit and to edit an existing one. */
@@ -98,6 +99,8 @@ function VisitForm({ visit }: { visit?: Visit }) {
             <button className="btn outline wide" onClick={() => setAdding(true)}>+ Add new store</button>
           </>
         )}
+
+        {!visit && selected && <Briefing storeId={selected.id} />}
 
         <Field label="Visit date">
           <input type="date" value={date} onChange={e => setDate(e.target.value)} />

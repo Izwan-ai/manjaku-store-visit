@@ -85,6 +85,11 @@ export async function readBackup(file: Blob): Promise<Backup> {
   const stores = check(json.stores, 'stores', ['name', 'code', 'region', 'location'])
   const visits = check(json.visits, 'visits', ['storeId', 'date', 'startTime', 'endTime', 'purpose', 'createdAt'],
     { status: ['In Progress', 'Completed'] })
+  for (const v of visits) {
+    for (const k of ['highlights', 'closingComment', 'acknowledgedBy'])
+      if (v[k] !== undefined && typeof v[k] !== 'string') bad(`visits: ${k} damaged`)
+    if (v.ratings !== undefined && (typeof v.ratings !== 'object' || v.ratings === null)) bad('visits: ratings damaged')
+  }
   const observations = check(json.observations, 'observations', ['visitId', 'description', 'nextStep', 'createdAt'],
     { category: CATEGORIES, type: RECORD_TYPES })
   const actions = check(json.actions, 'actions',

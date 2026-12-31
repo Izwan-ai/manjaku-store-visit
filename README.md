@@ -34,6 +34,13 @@ Home → ⚙ (top right) → **Store list**.
 4. Tap **SAVE OBSERVATION**. Repeat for each item.
 5. Tap **Complete Visit**, check the summary, then **CONFIRM & COMPLETE VISIT**.
 
+**Head-office routine**
+- **Before you go:** after you choose the store, the **Pre-visit briefing** shows the last visit, its score and open actions.
+- **At the start:** under **Follow up from earlier visits**, tap **Done** or **In progress** for each old action.
+- **Before you leave:** tap **Scorecard & closing review**, rate each area you checked (Good, Attention or Critical), note
+  what went well and who you reviewed it with. The PDF has a signature line for the store manager.
+- **For HQ:** the **Reports** tab shows stores visited by region and each store's latest score.
+
 If the phone locks or the app closes, open it again and tap the **Unfinished visit** banner.
 
 ## 5. Make and share reports

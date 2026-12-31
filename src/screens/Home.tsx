@@ -36,7 +36,6 @@ export default function Home() {
         <div className="grow">
           <img className="logo" src="./logo.png" alt="Manjaku – Think baby, Think Manjaku" />
           <h1>Store Visit</h1>
-          <p>Year: {settings.reportingYear}</p>
         </div>
         <button className="icon-btn" aria-label={update.ready ? 'Settings, update available' : 'Settings'} onClick={() => go('settings')}>
           <Icon name="settings" />{update.ready && <i className="dot" />}
@@ -56,7 +55,13 @@ export default function Home() {
           </button>
         ))}
 
-        <button className="btn primary huge" onClick={() => go('new')}><Icon name="plus" size={28} />NEW STORE VISIT</button>
+        <section className="programme">
+          <p>{settings.reportingYear} Store Visit Programme</p>
+          <div><b>{completed.length}</b><span>of {settings.visitTarget} visits completed</span></div>
+          <progress max={settings.visitTarget} value={Math.min(completed.length, settings.visitTarget)} aria-label="Visit progress" />
+        </section>
+
+        <button className="btn accent huge" onClick={() => go('new')}><Icon name="plus" size={28} />NEW STORE VISIT</button>
 
         <div className="stats">
           <div className="stat">

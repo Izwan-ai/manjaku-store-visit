@@ -33,3 +33,6 @@ test-output
 *.zip
 *.pdf
 *.csv
+
+# Local tool settings
+.claude

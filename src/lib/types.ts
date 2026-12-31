@@ -23,6 +23,9 @@ export const PURPOSES = [
   'Project / Facilities Review', 'Other',
 ] as const
 
+export const RATINGS = ['Good', 'Attention', 'Critical'] as const
+export type Rating = (typeof RATINGS)[number]
+
 export type Category = (typeof CATEGORIES)[number]
 export type RecordType = (typeof RECORD_TYPES)[number]
 export type Department = (typeof DEPARTMENTS)[number]
@@ -47,6 +50,11 @@ export interface Visit {
   purpose: string
   status: VisitStatus
   createdAt: string
+  // Added later: visits saved by earlier versions do not have these.
+  ratings?: Record<string, Rating>
+  highlights?: string
+  closingComment?: string
+  acknowledgedBy?: string
 }
 export interface Observation {
   id: string

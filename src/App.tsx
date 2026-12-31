@@ -9,6 +9,7 @@ import ActiveVisit from './screens/ActiveVisit'
 import Home from './screens/Home'
 import ObservationForm from './screens/ObservationForm'
 import ReportView from './screens/ReportView'
+import Scorecard from './screens/Scorecard'
 import Reports from './screens/Reports'
 import Settings from './screens/Settings'
 import Stores from './screens/Stores'
@@ -19,7 +20,7 @@ import { Icon, NavBar, ToastHost } from './ui'
 
 const TAB: Record<string, string> = {
   '': '', new: '', settings: '', stores: '',
-  visits: 'visits', visit: 'visits', obs: 'visits', summary: 'visits', 'edit-visit': 'visits',
+  visits: 'visits', visit: 'visits', obs: 'visits', summary: 'visits', score: 'visits', 'edit-visit': 'visits',
   actions: 'actions', reports: 'reports', report: 'reports',
 }
 
@@ -29,6 +30,7 @@ function screen([page, a, b]: string[]) {
     case 'edit-visit': return <VisitForm visitId={a} />
     case 'visit': return <ActiveVisit key={a} id={a} />
     case 'obs': return <ObservationForm key={`${a}/${b}`} visitId={a} observationId={b} />
+    case 'score': return <Scorecard key={a} id={a} />
     case 'summary': return <Summary key={a} id={a} />
     case 'visits': return <Visits />
     case 'actions': return <Actions key={`${a}/${b}`} mode={a} targetId={b} />

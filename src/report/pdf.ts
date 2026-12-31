@@ -1,6 +1,7 @@
 import { jsPDF } from 'jspdf'
 import autoTable, { type RowInput } from 'jspdf-autotable'
 import type { VisitBundle } from '../lib/db'
+import { SCORE_NOTE, scoreOf } from '../lib/score'
 import { CATEGORIES, type Photo } from '../lib/types'
 import { duration, fmtDate, fmtTime, isOverdue, localDate, sortActions } from '../lib/util'
 import { insights, visitSummary, type Bar, type Overall } from './data'
@@ -182,6 +183,18 @@ export async function visitPdf(b: VisitBundle): Promise<{ blob: Blob; name: stri
   w.table(['Observations', 'Photographs', 'Management decisions', 'Action items'],
     [[String(observations.length), String(photos.length), String(s.decisions.length), String(actions.length)]])
 
+  const score = scoreOf(visit)
+  if (score) {
+    w.heading(`Store Scorecard – ${score.percent}%`, 30)
+    w.table(['Area', 'Rating'], score.rated.map(r => [r.area, r.rating]), { 1: { cellWidth: 35 } })
+    w.text(SCORE_NOTE, { size: 8.5, colour: GREY })
+  }
+  if (visit.highlights) {
+    w.heading('What Went Well')
+    w.text(visit.highlights)
+    w.y += 3
+  }
+
   // Numbers link findings, actions and photographs together.
   const ordered = CATEGORIES.flatMap(c => observations.filter(o => o.category === c))
   const no = new Map(ordered.map((o, i) => [o.id, i + 1]))
@@ -232,6 +245,19 @@ export async function visitPdf(b: VisitBundle): Promise<{ blob: Blob; name: stri
     s.outstanding.map(a => [a.description || '(see photograph)', a.owner || 'Unassigned', fmtDate(a.dueDate), isOverdue(a) ? 'OVERDUE' : a.status]),
     { 1: { cellWidth: 35 }, 2: { cellWidth: 26 }, 3: { cellWidth: 25 } })
 
+  if (b.history.outstanding.length) {
+    w.heading('Still Open from Earlier Visits', 25)
+    w.table(['Action', 'Responsible', 'Due', 'Status'],
+      b.history.outstanding.map(a => [a.description || '(see earlier report)', a.owner || 'Unassigned', fmtDate(a.dueDate), isOverdue(a) ? 'OVERDUE' : a.status]),
+      { 1: { cellWidth: 35 }, 2: { cellWidth: 26 }, 3: { cellWidth: 25 } })
+  }
+
+  w.heading('Closing Review and Acknowledgement', 30)
+  if (visit.closingComment) w.text(visit.closingComment)
+  w.table(null, [
+    ['Reviewed with', visit.acknowledgedBy || ''], ['Signature', ''], ['Date', ''],
+  ], { 0: { cellWidth: 45, fontStyle: 'bold', minCellHeight: 9 } })
+
   return { blob: w.finish(WHEN()), name: `Store_Visit_Report_${safeName(store.name)}_${visit.date}.pdf` }
 }
 
@@ -246,6 +272,7 @@ export async function overallPdf(o: Overall): Promise<{ blob: Blob; name: string
     ['Total action items', String(o.actions)], ['Open actions', String(o.open)],
     ['In progress actions', String(o.inProgress)], ['Completed actions', String(o.done)],
     ['Overdue actions', String(o.overdue.length)],
+    ['Stores visited', `${o.storesVisited} of ${o.storeCount}`],
     ['Action closure rate', o.closureRate === null ? 'Insufficient data' : `${o.closureRate}%`],
   ], { 0: { cellWidth: 90, fontStyle: 'bold' } })
   if (o.unfinished) w.text(
@@ -260,6 +287,16 @@ export async function overallPdf(o: Overall): Promise<{ blob: Blob; name: string
   w.barChart('Overdue actions by department', o.overdueByDepartment, PINK)
   w.barChart('Overdue actions by priority', o.overdueByPriority, PINK)
   w.barChart('Stores with the most outstanding actions', o.storesOutstanding)
+
+  if (o.storeCount) {
+    w.heading('Store Coverage by Region', 25)
+    w.table(['Region', 'Stores visited', 'Stores in list'], o.coverage.map(c => [c.region, String(c.visited), String(c.total)]))
+  }
+  w.heading('Latest Store Scores', 25)
+  if (!o.storeScores.length) { w.text('Insufficient data.', { colour: GREY }); w.y += 4 }
+  else w.table(['Store', 'Visit', 'Score', 'Previous'],
+    o.storeScores.map(s => [s.store, fmtDate(s.date), `${s.percent}%`, s.previous === null ? '—' : `${s.previous}%`]),
+    { 1: { cellWidth: 28 }, 2: { cellWidth: 20 }, 3: { cellWidth: 22 } })
 
   w.heading('Management Insights')
   for (const s of insights(o)) {

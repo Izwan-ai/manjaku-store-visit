@@ -88,6 +88,7 @@ export default function Reports() {
           <dt>In progress</dt><dd>{overall.inProgress}</dd>
           <dt>Completed actions</dt><dd>{overall.done}</dd>
           <dt>Overdue actions</dt><dd>{overall.overdue.length}</dd>
+          <dt>Stores visited</dt><dd>{overall.storesVisited} of {overall.storeCount}</dd>
           <dt>Closure rate</dt><dd>{overall.closureRate === null ? 'Insufficient data' : `${overall.closureRate}%`}</dd>
         </dl>
 
@@ -99,6 +100,25 @@ export default function Reports() {
         <Chart title="Overdue actions by department" bars={overall.overdueByDepartment} pink />
         <Chart title="Overdue actions by priority" bars={overall.overdueByPriority} pink />
         <Chart title="Stores with the most outstanding actions" bars={overall.storesOutstanding} />
+
+        <h3>Store coverage and scores</h3>
+        <div className="card">
+          <strong>Stores visited by region</strong>
+          {!overall.coverage.length && <p className="muted">Insufficient data.</p>}
+          {overall.coverage.map(c => (
+            <div className="row between line" key={c.region}><span>{c.region}</span><b>{c.visited} of {c.total}</b></div>
+          ))}
+        </div>
+        <div className="card">
+          <strong>Latest store scores (lowest first)</strong>
+          {!overall.storeScores.length && <p className="muted">Insufficient data.</p>}
+          {overall.storeScores.slice(0, 20).map(s => (
+            <div className="row between line" key={s.store}>
+              <span>{s.store}</span><b>{s.percent}%{s.previous !== null && <small className="muted"> was {s.previous}%</small>}</b>
+            </div>
+          ))}
+          {overall.storeScores.length > 20 && <p className="muted">{overall.storeScores.length - 20} more in the PDF.</p>}
+        </div>
 
         <h3>Management insights</h3>
         {insights(overall).map(s => (

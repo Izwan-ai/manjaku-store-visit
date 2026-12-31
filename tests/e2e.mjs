@@ -192,6 +192,23 @@ try {
     await see(page, 'TEST broken ceiling light')
   })
 
+  await step('Scorecard and closing review save at once', async () => {
+    await page.getByRole('button', { name: /Scorecard & closing review/ }).click()
+    const rate = (area, value) => page.getByRole('group', { name: area }).getByRole('button', { name: value }).click()
+    await rate('Stock & Availability', 'Critical')
+    await rate('Customer Experience', 'Good')
+    await rate('Store Operations', 'Good')
+    await rate('Store Operations', 'Good') // tapping again clears it
+    await page.getByLabel('What went well').fill('TEST friendly greeting')
+    await page.getByLabel('Reviewed with (store manager name)').fill('TEST Manager')
+    await see(page, '2 of 9 areas rated')
+    await page.reload()
+    await see(page, '50%')
+    await shot(page, '04b-scorecard')
+    await button(page, 'Done').click()
+    await see(page, 'Score 50% · 2 areas rated')
+  })
+
   await step('Summary, edit visit, complete visit', async () => {
     await button(page, 'Complete Visit').click()
     await see(page, 'Visit statistics')
@@ -332,11 +349,33 @@ try {
     await page.getByLabel('Reporting year').selectOption('2027')
   })
 
+  await step('Next visit shows the briefing and can close earlier actions', async () => {
+    await nav(page, 'Home')
+    await button(page, 'NEW STORE VISIT').click()
+    await page.locator('.picklist button', { hasText: 'TEST Store One' }).click()
+    await see(page, 'Pre-visit briefing')
+    await see(page, 'still open')
+    await button(page, 'COO').click()
+    await button(page, 'Follow-up Visit').click()
+    await page.getByLabel('Visit date').fill('2027-04-01')
+    await button(page, 'START VISIT').click()
+    await see(page, 'Follow up from earlier visits')
+    await shot(page, '09b-followup')
+    const open = async () => (await rows(page, 'actions')).filter(a => a.status !== 'Completed').length
+    assert.equal(await open(), 1)
+    await button(page, 'Done').click()
+    await see(page, 'Marked Completed')
+    assert.equal(await open(), 0)
+    await button(page, 'View Visit Summary').click()
+    await button(page, 'Delete visit').click() // keep the later counts as they were
+    await see(page, 'Visit deleted')
+  })
+
   let backupPath, before
   const snapshot = async p => {
     const data = {}
     for (const t of ['stores', 'visits', 'observations', 'actions', 'photos'])
-      data[t] = (await rows(p, t)).map(r => JSON.stringify(r, Object.keys(r).sort())).sort()
+      data[t] = (await rows(p, t)).map(r => JSON.stringify(r, (_, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v)).sort()
     return data
   }
   await step('Backup: ZIP contains all records and photos', async () => {

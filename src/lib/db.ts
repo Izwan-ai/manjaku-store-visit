@@ -2,7 +2,7 @@ import Dexie, { type EntityTable } from 'dexie'
 import type {
   Action, Observation, ObservationDraft, Photo, SavedReport, Settings, Store, Visit,
 } from './types'
-import { localDate, uid } from './util'
+import { localDate, sortActions, uid } from './util'
 
 export type DraftRow = ObservationDraft & { id: string }
 
@@ -142,6 +142,21 @@ export async function storeReport(report: SavedReport): Promise<void> {
   })
 }
 
+/** Visits to a store before the given one (or all of them), and the actions from those visits still open. */
+export async function storeHistory(storeId: string, currentVisitId?: string) {
+  const all = await db.visits.where('storeId').equals(storeId).toArray()
+  const current = all.find(v => v.id === currentVisitId)
+  const key = (v: Visit) => `${v.date}|${v.createdAt}`
+  const earlier = all.filter(v => v.id !== currentVisitId && (!current || key(v) < key(current)))
+    .sort((a, b) => key(b).localeCompare(key(a)))
+  const ids = new Set(earlier.map(v => v.id))
+  const actions = await db.actions.where('storeId').equals(storeId).toArray()
+  return {
+    last: earlier[0],
+    outstanding: actions.filter(a => ids.has(a.visitId) && a.status !== 'Completed').sort(sortActions),
+  }
+}
+
 /** Everything belonging to one visit, for screens and reports. */
 export async function loadVisit(id: string) {
   const visit = await db.visits.get(id)
@@ -153,11 +168,13 @@ export async function loadVisit(id: string) {
     db.photos.where('visitId').equals(id).sortBy('capturedAt'),
     db.drafts.where('visitId').equals(id).toArray(),
   ])
+  const history = await storeHistory(visit.storeId, id)
   // Photos attached in an unsaved form are not part of the record yet.
   const saved = new Set(observations.map(o => o.id))
   const unsaved = new Set(drafts.flatMap(d => d.addedPhotoIds))
   return {
     visit,
+    history,
     store: store ?? { id: visit.storeId, name: 'Unknown store', code: '', region: '', location: '' },
     observations,
     actions,

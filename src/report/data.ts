@@ -1,4 +1,5 @@
 import { db, getSettings, type VisitBundle } from '../lib/db'
+import { scoreOf } from '../lib/score'
 import {
   ACTION_STATUSES, CATEGORIES, DEPARTMENTS, PRIORITIES, RECORD_TYPES,
   type Action, type Observation, type Store, type Visit,
@@ -54,9 +55,29 @@ export function analyse({ year, target, stores, visits, observations, actions, t
     .map(g => ({ store: storeName(g.storeId), category: g.category, visits: g.visits.size, count: g.count }))
 
   const storeIds = [...new Set(inYear.map(v => v.storeId))]
+  const visitedIds = new Set(completedVisits.map(v => v.storeId))
+  const regions = [...new Set(stores.map(s => s.region || 'No region'))].sort()
+  const coverage = regions.map(region => {
+    const list = stores.filter(s => (s.region || 'No region') === region)
+    return { region, visited: list.filter(s => visitedIds.has(s.id)).length, total: list.length }
+  })
+  // Latest scored visit for each store, lowest first so weak stores are seen first.
+  const storeScores = storeIds.flatMap(id => {
+    const scored = completedVisits.filter(v => v.storeId === id && scoreOf(v))
+      .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
+    if (!scored.length) return []
+    return [{
+      store: storeName(id), date: scored[0].date, percent: scoreOf(scored[0])!.percent,
+      previous: scored[1] ? scoreOf(scored[1])!.percent : null,
+    }]
+  }).sort((a, b) => a.percent - b.percent)
   return {
     year,
     target,
+    coverage,
+    storesVisited: coverage.reduce((n, c) => n + c.visited, 0),
+    storeCount: stores.length,
+    storeScores,
     completed: completedVisits.length,
     unfinished: inYear.length - completedVisits.length,
     remaining: Math.max(0, target - completedVisits.length),
@@ -124,6 +145,7 @@ export function visitSummary({ visit, store, observations, actions, photos }: Vi
   const categories = top(tally(observations, CATEGORIES, o => o.category), 3)
   const outstanding = actions.filter(a => a.status !== 'Completed')
   const high = outstanding.filter(a => a.priority === 'High').length
+  const score = scoreOf(visit)
   const sentences = [
     `${store.name}${store.code ? ` (${store.code})` : ''} was visited on ${fmtDate(visit.date)} for ${visit.purpose}` +
     `${visit.participants.length ? `, attended by ${join(visit.participants)}` : ''}.`,
@@ -132,6 +154,8 @@ export function visitSummary({ visit, store, observations, actions, photos }: Vi
       ` (${plural(counts[0], 'observation')}, ${plural(counts[1], 'management decision')}, ${plural(counts[2], 'action')})` +
       ` with ${plural(photos.length, 'photograph')}.`
       : 'No observations were recorded.',
+    score ? `Store score: ${score.percent}% across ${plural(score.rated.length, 'area')}` +
+      `${score.critical.length ? `; critical: ${join(score.critical)}` : ''}.` : '',
     categories.length ? `Main areas: ${join(categories.map(([k, n]) => `${k} (${n})`))}.` : '',
     actions.length
       ? `${plural(actions.length, 'next step')} assigned; ${outstanding.length} outstanding` +
@@ -159,7 +183,9 @@ export function visitEmail(b: VisitBundle) {
       section('MANAGEMENT DECISIONS', s.decisions.map(o => o.description || o.category)),
       section('NEXT STEPS', [...actions].sort(sortActions).map(a =>
         `${a.description || '(see PDF)'} — ${a.owner || 'Unassigned'}, ${a.department}, due ${fmtDate(a.dueDate)} (${a.status})`)),
+      ...(visit.highlights ? [`WHAT WENT WELL\n${visit.highlights}`] : []),
       `Outstanding actions: ${s.outstanding.length}`,
+      ...(b.history.outstanding.length ? [`Still open from earlier visits: ${b.history.outstanding.length}`] : []),
     ].join('\n\n'),
   }
 }
@@ -170,7 +196,7 @@ export function overallEmail(o: Overall) {
     body: [
       `MANAGEMENT OVERVIEW\nVisits completed: ${o.completed} of ${o.target}\nRemaining: ${o.remaining}\n` +
       `Observations: ${o.observations}\nAction items: ${o.actions}\nOpen: ${o.open}\nIn progress: ${o.inProgress}\n` +
-      `Completed: ${o.done}\nOverdue: ${o.overdue.length}`,
+      `Completed: ${o.done}\nOverdue: ${o.overdue.length}\nStores visited: ${o.storesVisited} of ${o.storeCount}`,
       ...insights(o).map(s => `${s.title.toUpperCase()}\n${s.lines.map(l => `- ${l}`).join('\n')}`),
     ].join('\n\n'),
   }
